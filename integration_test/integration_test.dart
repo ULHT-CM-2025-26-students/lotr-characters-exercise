@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:integration_test/integration_test.dart';
 
-import '../test/widget_test.dart';
+import '../test/widget_teacher_test.dart';
 
 final keyCharactersListPage = Key('characters-list-page');
 final keyCharactersListTitle = Key('characters-list-title');

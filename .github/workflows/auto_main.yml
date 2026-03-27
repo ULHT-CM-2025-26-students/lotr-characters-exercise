@@ -1,4 +1,4 @@
-name: Tests
+name: Auto Main
 
 on:
   workflow_dispatch:
@@ -6,20 +6,62 @@ on:
     branches:
       - main
 
+permissions:
+  contents: write
+  checks: write
+  actions: read
+
 jobs:
-  build:
+  check-tests-integrity:
+    name: Check Tests Integrity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Validate GHA
+        run: |
+          GENERATED_HASH=$(find .github -type f -name "*.yaml" -print0 \
+            | sort -z \
+            | xargs -0 sha256sum \
+            | sha256sum \
+            | awk '{ print $1 }')
+
+          if [ "$GENERATED_HASH" != "$EXPECTED_GHA_HASH" ]; then
+            echo "GENERATED_HASH: $GENERATED_HASH"
+            echo "🚨🚓 Não deves modificar os ficheiros do GitHub Actions, se não foram modificados contacta o professor 🚨🚓"
+            exit 1
+          fi
+
+      - name: Validate teacher tests hash
+        run: |
+          GENERATED_HASH=$(find test/teacher -type f -name "*.dart" -print0 \
+            | sort -z \
+            | xargs -0 sha256sum \
+            | sha256sum \
+            | awk '{ print $1 }')
+
+          if [ "$GENERATED_HASH" != "$EXPECTED_TESTS_HASH" ]; then
+            echo "GENERATED_HASH: $GENERATED_HASH"
+            echo "🚨🚓 Não deves modificar os testes, se não foram modificados contacta o professor 🚨🚓"
+            exit 1
+          fi
+
+    env:
+      EXPECTED_GHA_HASH: ${{ secrets.LOTR_GHA_HASH }}
+      EXPECTED_TESTS_HASH: ${{ secrets.LOTR_TESTS_HASH }}
+
+  tests:
     name: Tests
+    needs: check-tests-integrity
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-
-      - name: Get Dependencies
-        run: flutter pub get
+      - name: Setup Flutter
+        uses: ./.github/actions/setup_flutter
 
       - name: Dart Analyze check
         id: dart_analyze
@@ -85,7 +127,7 @@ jobs:
           max-score: 1
 
       - name: Autograding Reporter
-        uses: classroom-resources/autograding-grading-reporter@v1
+        uses: mstavares/autograding-grading-reporter@v1.0.4
         with:
           runners: dart_analyze,test1,test2,test3,test4,test5,test6
         env:
@@ -96,3 +138,7 @@ jobs:
           TEST4_RESULTS: ${{ steps.test4.outputs.result }}
           TEST5_RESULTS: ${{ steps.test5.outputs.result }}
           TEST6_RESULTS: ${{ steps.test6.outputs.result }}
+          SHEETS_CREDENTIALS: "${{secrets.SHEETS_CREDENTIALS}}"
+          SPREADSHEET_ID: "${{vars.SPREADSHEET_ID}}"
+          AUTHORS_AMOUNT: "${{vars.LOTR_CHARACTERS_AUTHORS_AMOUNT}}"
+          WORKSHEET_NAME: "${{vars.LOTR_CHARACTERS_WORKSHEET_NAME}}"

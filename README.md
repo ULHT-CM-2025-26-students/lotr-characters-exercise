@@ -66,6 +66,15 @@ de resposta do servidor. Tudo isso foi explicado na playlist indicada no início
 Pressupõe também que sabes o que são testes de integração e a importância do `Provider` para esses testes. Essa parte está explicada
 neste [video](https://www.youtube.com/watch?v=22WyA_NVkLk).
 
+## AUTHORS.txt
+
+Devem criar um ficheiro na raíz do projeto (ao nível do README.txt) com o nome AUTHORS.txt. Este ficheiro terá o número e nome do aluno separado por ponto e vírgula (;).
+Nota: Sem este ficheiro os testes não serão avaliados.
+
+```
+a21234567;John Doe
+```
+
 ## Dicas técnicas
 Todos os dados necessários para o desenvolvimento desta aplicação estão disponíveis [nesta API](https://the-one-api.dev).
 
